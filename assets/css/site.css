@@ -1319,3 +1319,8 @@ html, body { overflow-x: hidden; }
 
 /* TAM = Terra Aria Mare, sotto il nome nel footer */
 .footer-tam { margin: -4px 0 10px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--silver); }
+
+/* Prova: nome puntato T.A.M. con il motto sotto */
+.brand-txt { display: inline-flex; flex-direction: column; gap: 5px; }
+.brand-tag { font: 500 8.5px/1 var(--font); letter-spacing: .26em; text-transform: uppercase; color: var(--silver); white-space: nowrap; }
+@media (max-width: 400px) { .brand-tag { font-size: 7.5px; letter-spacing: .2em; } }
