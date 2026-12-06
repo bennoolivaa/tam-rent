@@ -28,7 +28,7 @@
     const defs = document.createElementNS(NS, 'defs');
     svg.prepend(defs);
     // freccia chiara prima, poi quella rossa: [inizio, durata] in ms
-    const tempi = { 'lm-n': [300, 700], rossa: [560, 720] };
+    const tempi = { 'lm-n': [160, 440], rossa: [320, 460] };
     svg.querySelectorAll('path').forEach((p, i) => {
       const id = `ti-clip-${i}`;
       const cp = document.createElementNS(NS, 'clipPath');
@@ -66,9 +66,9 @@
     el.classList.add('out');
     const fine = () => { el.remove(); root.classList.remove('intro', 'intro-ready'); };
     el.addEventListener('transitionend', (e) => { if (e.target === el) fine(); });
-    setTimeout(fine, 1100);
+    setTimeout(fine, 900);
   };
-  const timer = setTimeout(chiudi, 3600);
+  const timer = setTimeout(chiudi, 2300);
   el.addEventListener('click', chiudi);
   addEventListener('keydown', chiudi, { once: true });
 })();
