@@ -12,7 +12,7 @@ P = [
       'Resta uguale su fondo bianco e su fondo nero.'],
      'La freccia è un segno molto usato: a renderla nostra sono il pennello e il punto verde.'),
     ('L in avanti', c2,
-     'La L di LOCAFIT, scritta a pennello. La base si allunga in avanti come una strada. Dentro, la freccia rossa indica la partenza e il punto verde è il cliente.',
+     'Una L scritta a pennello. La base si allunga in avanti come una strada. Dentro, la freccia rossa indica la partenza e il punto verde è il cliente.',
      ['Contiene l’iniziale del nome: è il marchio più “nostro”.',
       'La strada parla di auto e di viaggio senza disegnare un’auto.',
       'Ha una forma quasi quadrata: ottima come icona dell’app.'],
@@ -34,18 +34,18 @@ def s(f, cls, dark=False):
 
 
 def lockup(f, dark):
-    return f'<span class="lk">{s(f, "m", dark)}<b>LOCAFIT</b><i>Rent</i></span>'
+    return f'<span class="lk">{s(f, "m", dark)}<b>TAM</b><i>Rent</i></span>'
 
 
 pages = []
 pages.append(f'''<section class="pg cover">
-  <div class="cv-top"><span class="kick">LOCAFIT Rent · Noleggio auto breve, medio e lungo termine</span></div>
+  <div class="cv-top"><span class="kick">TAM Rent · Noleggio auto breve, medio e lungo termine</span></div>
   <div class="cv-mid">
     <h1>Proposte di logo</h1>
     <p>Tre marchi nuovi, disegnati da zero: pennellate a mano, blu, rosso e il punto verde, tutto in movimento in avanti.</p>
   </div>
   <div class="cv-row">{''.join(f'<div><span>{i}</span>{s(f, "cvm")}<em>{t}</em></div>' for i, (t, f, *_) in enumerate(P, 1))}</div>
-  <div class="cv-foot"><span>Novembre 2026</span><span>La scritta è la stessa per tutte: LOCAFIT in carattere con grazie, RENT spaziato.</span></div>
+  <div class="cv-foot"><span>Novembre 2026</span><span>La scritta è la stessa per tutte: TAM in carattere con grazie, RENT spaziato.</span></div>
 </section>''')
 
 for i, (t, f, idea, pro, nota) in enumerate(P, 1):
@@ -81,7 +81,7 @@ pages.append('''<section class="pg end">
     <li><b>Tutto è ritoccabile.</b> Tonalità dei colori, spessore delle pennellate, posizione del punto verde, carattere della scritta.</li>
     <li><b>Poi preparo i file definitivi:</b> logo in vettoriale, versione per fondi scuri, icona dell’app, favicon, biglietto da visita e grafiche per i social.</li>
   </ol>
-  <p class="sito">Nel sito di prova è già montata la proposta 1 come esempio: bennoolivaa.github.io/locafit-rent</p>
+  <p class="sito">Nel sito di prova è già montata la proposta 1 come esempio: bennoolivaa.github.io/tam-rent</p>
 </section>''')
 
 CSS = r"""
@@ -140,7 +140,7 @@ h1, h2 { font-family: 'Source Serif 4', serif; font-weight: 400; color: #000; le
 .sito { position: absolute; left: 20mm; bottom: 18mm; font-size: 9.5pt; color: #696969; }
 """
 
-html = f'''<!doctype html><html lang="it"><head><meta charset="utf-8"><title>LOCAFIT Rent · Proposte di logo</title>
+html = f'''<!doctype html><html lang="it"><head><meta charset="utf-8"><title>TAM Rent · Proposte di logo</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>{''.join(pages)}</body></html>'''
 open(sys.argv[1], 'w').write(html)

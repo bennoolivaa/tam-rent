@@ -1,4 +1,4 @@
-"""Marchio LOCAFIT: punto verde + due chevron a pennello (dal logo di Fausto), ridisegnati puliti.
+"""Marchio TAM Rent: punto verde + due chevron a pennello (dal logo di Fausto), ridisegnati puliti.
 Ogni pennellata = linea centrale levigata + profilo di spessore -> contorno pieno."""
 import math, sys
 

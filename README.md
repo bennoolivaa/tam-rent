@@ -1,11 +1,11 @@
-# LocaFit Rent — prototipo sito
+# TAM Rent — prototipo sito
 
-Demo del sito di noleggio auto LocaFit Rent (breve, medio e lungo termine, pratica 100% online).
+Demo del sito di noleggio auto TAM Rent (TAM = Terra Aria Mare; breve, medio e lungo termine, pratica 100% online).
 Sito statico: HTML, CSS e JavaScript senza dipendenze né build.
 
 ## Online
 
-https://bennoolivaa.github.io/locafit-rent/
+https://bennoolivaa.github.io/tam-rent/
 
 ## Avvio in locale
 

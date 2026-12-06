@@ -1,4 +1,4 @@
-# Audit UI/UX — LocaFit Rent (prototipo v3)
+# Audit UI/UX — TAM Rent (prototipo v3)
 
 Data: 23 novembre 2026 · Ambito: tutte le pagine, desktop (1440 px) e telefono (390 px).
 Riferimenti: apple.com/it, tesla.com/it_it, driverevel.com/it.
@@ -104,7 +104,7 @@ Richiesta del cliente: i colori Mercedes al posto di quelli Apple. Valori letti 
 | Angoli | 14–28 px | 4–8 px; pulsanti a pillola come Mercedes |
 | Rosso | Solo promozioni | Invariato |
 
-Il logo LocaFit sull'header nero usa la freccia bianca al posto del blu notte.
+Il logo TAM Rent sull'header nero usa la freccia bianca al posto del blu notte.
 Corretto anche il menu su telefono: la prima voce finiva sotto l'header quando la barra promo era visibile.
 
 ## Revisione critica v5.1
@@ -175,7 +175,7 @@ Richiesta del cliente: al posto della riga di voci in alto, un menu vero da cui 
 
 | # | Difetto | Correzione |
 |---|---|---|
-| 57 | Marchio provvisorio, troppo vicino al logo di Fausto; scritta in sans generica | Tre marchi nuovi disegnati da zero nello stile di Fausto (pennello, blu, rosso, punto verde, movimento in avanti), a confronto in `proposte-logo.html` (non collegata, noindex). Sul sito la proposta 1, "Freccia a due tratti": scritta LocaFit in serif e RENT spaziato. Nuovi favicon e icona app (`assets/img/logo/`) |
+| 57 | Marchio provvisorio, troppo vicino al logo di Fausto; scritta in sans generica | Tre marchi nuovi disegnati da zero nello stile di Fausto (pennello, blu, rosso, punto verde, movimento in avanti), a confronto in `proposte-logo.html` (non collegata, noindex). Sul sito la proposta 1, "Freccia a due tratti": scritta TAM in serif e RENT spaziato. Nuovi favicon e icona app (`assets/img/logo/`) |
 
 ## v5.9 — Home su computer
 

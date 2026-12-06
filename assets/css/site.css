@@ -1,5 +1,5 @@
 /* =========================================================
-   LocaFit Rent — v5 · palette Mercedes (nero, bianco, argento, blu #0078D6)
+   TAM Rent — v5 · palette Mercedes (nero, bianco, argento, blu #0078D6)
    ========================================================= */
 
 :root {
@@ -1259,7 +1259,7 @@ h1, h2, h3, .big-quote { text-wrap: balance; }
 .hero-model.on { background: rgba(31,31,31,.8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 
 /* =========================================================
-   v5.8 — logo: marchio a pennello + scritta LocaFit in serif, RENT spaziato
+   v5.8 — logo: marchio a pennello + scritta TAM in serif, RENT spaziato
    ========================================================= */
 .brand { gap: 10px; }
 .brand-mark { width: auto; height: 30px; }
@@ -1316,3 +1316,6 @@ html, body { overflow-x: hidden; }
   .header-cta .btn { margin-left: 4px; }
   .menu-btn { width: 36px; flex: none; }
 }
+
+/* TAM = Terra Aria Mare, sotto il nome nel footer */
+.footer-tam { margin: -4px 0 10px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--silver); }

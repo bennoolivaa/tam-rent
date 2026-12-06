@@ -1,4 +1,4 @@
-/* LOCAFIT Rent — Gestionale: interfaccia */
+/* TAM Rent — Gestionale: interfaccia */
 (function () {
   const { esc, eur, fmtD, fmtDL, fmtDW, T, addD, addM, diff, num } = G;
   const $ = (s, r = document) => r.querySelector(s);
@@ -107,7 +107,7 @@
   const drH = (kick, title, extra = '') => `<div class="dr-h"><div><small>${kick}</small><h2>${title}</h2>${extra}</div><button class="x" data-act="closeDrawer" aria-label="Chiudi">${I.x}</button></div>`;
   function openModal(title, body, onSubmit, opt = {}) {
     ensureLayers();
-    modal.innerHTML = `<form novalidate>${drH(opt.kick || 'LOCAFIT Rent', esc(title))}<div class="dr-b">${body}</div><div class="dr-f"><button type="submit" class="btn ${opt.danger ? 'btn-danger' : 'btn-primary'}">${esc(opt.ok || 'Salva')}</button><button type="button" class="btn btn-line" data-act="closeModal">Annulla</button></div></form>`;
+    modal.innerHTML = `<form novalidate>${drH(opt.kick || 'TAM Rent', esc(title))}<div class="dr-b">${body}</div><div class="dr-f"><button type="submit" class="btn ${opt.danger ? 'btn-danger' : 'btn-primary'}">${esc(opt.ok || 'Salva')}</button><button type="button" class="btn btn-line" data-act="closeModal">Annulla</button></div></form>`;
     $('.x', modal).dataset.act = 'closeModal';
     modal.hidden = false; mOpen = true; syncHistory(); showScrim(); requestAnimationFrame(() => modal.classList.add('open'));
     const f = $('form', modal);
@@ -160,7 +160,7 @@
     const u = G.user();
     document.body.innerHTML = `<div class="app">
       <aside class="side" aria-label="Menu gestionale">
-        <a class="brand" href="#dashboard">${LOGO}<div><b>LOCAFIT<span>RENT</span></b><em>Gestionale</em></div></a>
+        <a class="brand" href="#dashboard">${LOGO}<div><b>TAM<span>RENT</span></b><em>Gestionale</em></div></a>
         <nav id="nav"></nav>
         <div class="me"><span class="av">${ini(u.nome)}</span><div><b>${esc(u.nome)}</b><small>${esc(u.ruolo)}${u.sede ? ' · ' + esc(G.sedeNome(u.sede)) : ''}</small></div><button data-act="logout" aria-label="Esci" title="Esci">${I.out}</button></div>
       </aside>
@@ -315,7 +315,7 @@
     const cell = (s) => `"${String(s).replace(/"/g, '""')}"`;
     const lines = [cfg.cols.map((c) => cell(c.l)).join(';'), ...r.map((x) => cfg.cols.map((c) => cell(c.c ? c.c(x) : strip(c.h(x)))).join(';'))];
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `locafit-${id}-${T}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tamrent-${id}-${T}.csv`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     G.toast(`Esportate ${r.length} righe`);
   }
@@ -666,7 +666,7 @@
         <div class="note">Ripristinare i dati di esempio cancella tutte le modifiche fatte nel gestionale.</div>
         <div><button class="btn btn-danger" data-act="resetDemo">Ripristina dati di esempio</button></div>
       </div></section>
-      <section class="card"><div class="card-h"><h2>Usalo come app sul telefono</h2></div><div class="card-b"><p class="muted"><b style="color:var(--ink)">iPhone:</b> apri il gestionale in Safari → Condividi → <i>Aggiungi alla schermata Home</i>.<br><b style="color:var(--ink)">Android:</b> Chrome → menu ⋮ → <i>Installa app</i>.<br>Si apre a tutto schermo, con l’icona LOCAFIT.</p></div></section>
+      <section class="card"><div class="card-h"><h2>Usalo come app sul telefono</h2></div><div class="card-b"><p class="muted"><b style="color:var(--ink)">iPhone:</b> apri il gestionale in Safari → Condividi → <i>Aggiungi alla schermata Home</i>.<br><b style="color:var(--ink)">Android:</b> Chrome → menu ⋮ → <i>Installa app</i>.<br>Si apre a tutto schermo, con l’icona TAM Rent.</p></div></section>
       <section class="card"><div class="card-h"><h2>Collegamento con il sito</h2></div><div class="card-b"><p class="muted">Quando un cliente completa il noleggio online su <a href="prenota.html" style="color:var(--blue-2)">prenota.html</a> da questo browser, la prenotazione compare qui in <b>Prenotazioni e contratti</b> come <span class="tag new">Nuovo dal sito</span>, da confermare.</p></div></section>
     </div></div>`;
 
@@ -686,7 +686,7 @@
     if (name === 'impostazioni') $('#restore').addEventListener('change', restore);
     if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
     const lbl = (ROUTES.find((x) => x[0] === name) || [])[1] || 'Gestionale';
-    document.title = `${lbl} · Gestionale LOCAFIT Rent`;
+    document.title = `${lbl} · Gestionale TAM Rent`;
     $('#ttl').textContent = lbl; document.body.dataset.view = name;
     const fa = fabAct(); const fab = $('#fab'); fab.hidden = !fa; if (fa) { fab.setAttribute('aria-label', FAB_L[fa]); fab.title = FAB_L[fa] + ' (N)'; }
     saveUI();
@@ -814,7 +814,7 @@
       ${m.stato === 'da rinotificare' ? `<div class="note ${left < 15 ? 'bad' : ''}">Per rinotificare al conducente restano <b>${Math.max(0, left)} giorni</b> (60 dalla notifica del ${fmtDL(m.ricevuta)}).</div>` : ''}
       <div class="sec"><h3>Infrazione</h3><dl class="kv"><dt>Quando</dt><dd>${fmtDL(m.data)} · ${esc(m.ora)}</dd><dt>Dove</dt><dd>${esc(m.luogo)}</dd><dt>Verbale</dt><dd>${esc(m.verbale)}</dd><dt>Importo</dt><dd>${eur(m.importo)}</dd><dt>Spese di gestione</dt><dd>${eur(m.spese)}</dd></dl></div>
       <div class="sec"><h3>Veicolo</h3><button style="text-align:left" data-open="v:${v.id}">${vehCell(v)}</button></div>
-      <div class="sec"><h3>Alla guida in quella data</h3>${c ? `<button class="li" data-open="k:${k.id}"><span class="li-m"><span class="li-t">${esc(G.cliNome(k))}</span><span class="li-s">${esc(c.num)} · ${periodo(c)}</span></span></button>` : '<div class="note">Nessun noleggio in quella data: la multa resta a carico di LOCAFIT.</div>'}</div>
+      <div class="sec"><h3>Alla guida in quella data</h3>${c ? `<button class="li" data-open="k:${k.id}"><span class="li-m"><span class="li-t">${esc(G.cliNome(k))}</span><span class="li-s">${esc(c.num)} · ${periodo(c)}</span></span></button>` : '<div class="note">Nessun noleggio in quella data: la multa resta a carico di TAM Rent.</div>'}</div>
     </div><div class="dr-f">${m.stato === 'da rinotificare' && c ? `<button class="btn btn-primary" data-act="rinotifica" data-id="${m.id}">${I.mail}Rinotifica al cliente e addebita spese</button>` : ''}${m.stato !== 'chiusa' ? `<button class="btn btn-line" data-act="chiudiMulta" data-id="${m.id}">Segna chiusa</button>` : ''}</div>`);
   };
 
@@ -1009,7 +1009,7 @@
     }, { ok: 'Cambia' });
   };
   A.incassa = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); p.stato = 'pagato'; p.pagatoIl = T; G.log(`ha incassato ${eur(p.imp, true)} da ${G.cliNome(G.cli(p.cli))}`); refresh('Pagamento segnato come incassato'); };
-  A.sollecita = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); const k = G.cli(p.cli); p.solleciti++; G.log(`ha sollecitato ${G.cliNome(k)} (${eur(p.imp, true)})`); refresh(`Sollecito registrato per ${G.cliNome(k)}`); window.open(`mailto:${encodeURIComponent(k.email)}?subject=${encodeURIComponent('LOCAFIT Rent · pagamento in sospeso')}&body=${encodeURIComponent(`Gentile ${k.nome},\n\nrisulta non ancora saldato il pagamento "${p.desc}" di ${eur(p.imp, true)} scaduto il ${fmtDL(p.due)} (contratto ${(G.contr(p.contr) || {}).num}).\nPuò saldarlo dalla sua area personale o rispondendo a questa email.\n\nGrazie,\nLOCAFIT Rent`)}`, '_self'); };
+  A.sollecita = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); const k = G.cli(p.cli); p.solleciti++; G.log(`ha sollecitato ${G.cliNome(k)} (${eur(p.imp, true)})`); refresh(`Sollecito registrato per ${G.cliNome(k)}`); window.open(`mailto:${encodeURIComponent(k.email)}?subject=${encodeURIComponent('TAM Rent · pagamento in sospeso')}&body=${encodeURIComponent(`Gentile ${k.nome},\n\nrisulta non ancora saldato il pagamento "${p.desc}" di ${eur(p.imp, true)} scaduto il ${fmtDL(p.due)} (contratto ${(G.contr(p.contr) || {}).num}).\nPuò saldarlo dalla sua area personale o rispondendo a questa email.\n\nGrazie,\nTAM Rent`)}`, '_self'); };
   A.sollecitaTutti = () => { const sc = pagamenti().filter((p) => G.pagStato(p) === 'scaduto'); const n = new Set(sc.map((p) => p.cli)).size; G.confirm('Sollecitare tutti gli scaduti?', `Registra un sollecito su ${sc.length} rate di ${n} clienti. In un gestionale collegato partirebbe un’email automatica a ciascuno.`, 'Registra solleciti', () => { sc.forEach((p) => p.solleciti++); G.log(`ha sollecitato ${n} clienti insolventi`); refresh(`${sc.length} solleciti registrati`); }, false); };
   A.docsOk = (el) => { const k = G.cli(el.dataset.id); k.docs = 'ok'; G.log(`ha verificato i documenti di ${G.cliNome(k)}`); refresh('Documenti verificati'); };
   A.leadStato = (el) => { const r = S().richieste.find((x) => x.id === el.dataset.id); r.stato = el.dataset.s; if (!r.assegnata) r.assegnata = S().utente; G.log(`ha spostato la richiesta di ${r.azienda || r.nome} in "${P.l[r.stato][1]}"`); refresh(`Richiesta: ${P.l[r.stato][1].toLowerCase()}`); };
@@ -1060,7 +1060,7 @@
   }, { ok: 'Crea' });
   A.newStaff = () => openModal('Aggiungi membro dello staff', `<div class="grid2"><label class="fld"><span>Nome e cognome</span><input class="in" name="nome"></label><label class="fld"><span>Email</span><input class="in" type="email" name="email"></label><label class="fld"><span>Ruolo</span><select class="sel" name="ruolo">${opt(['Consulente', 'Responsabile sede', 'Driver', 'Amministrazione', 'Amministratore'].map((x) => [x, x]))}</select></label><label class="fld"><span>Sede</span><select class="sel" name="sede"><option value="">Tutte</option>${opt(LF.sedi.map((s) => [s.id, s.citta]))}</select></label></div>`, (fd, f) => { if (!fd.nome.trim()) return fail(f, 'Inserisci il nome.'); S().staff.push({ id: G.uid('u'), nome: fd.nome.trim(), email: fd.email.trim(), ruolo: fd.ruolo, sede: fd.sede }); refresh('Aggiunto allo staff'); }, { ok: 'Aggiungi' });
   A.delStaff = (el) => { const u = S().staff.find((x) => x.id === el.dataset.id); G.confirm('Rimuovere dallo staff?', esc(u.nome), 'Rimuovi', () => { S().staff = S().staff.filter((x) => x.id !== u.id); S().contratti.forEach((c) => { if (c.driver === u.id) c.driver = ''; }); refresh('Rimosso'); }); };
-  A.backup = () => { const blob = new Blob([JSON.stringify(S(), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `locafit-gestionale-${T}.json`; document.body.appendChild(a); a.click(); a.remove(); G.toast('Backup scaricato'); };
+  A.backup = () => { const blob = new Blob([JSON.stringify(S(), null, 1)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `tamrent-gestionale-${T}.json`; document.body.appendChild(a); a.click(); a.remove(); G.toast('Backup scaricato'); };
   A.resetDemo = () => G.confirm('Ripristinare i dati di esempio?', 'Tutte le modifiche fatte nel gestionale andranno perse.', 'Ripristina', () => { const u = S().utente; G.reset(); S().utente = u; G.save(); renderNav(); renderView(); G.toast('Dati di esempio ripristinati'); });
   function restore(e) {
     const file = e.target.files[0]; if (!file) return;
@@ -1118,7 +1118,7 @@
   /* ---------- Avvio ---------- */
   function login() {
     document.body.innerHTML = `<div class="login"><div class="login-card">
-      <div class="brand" style="padding:0">${LOGO}<div><b>LOCAFIT<span>RENT</span></b><em>Gestionale</em></div></div>
+      <div class="brand" style="padding:0">${LOGO}<div><b>TAM<span>RENT</span></b><em>Gestionale</em></div></div>
       <h1>Area staff</h1><p>Prenotazioni, flotta, clienti, consegne e pagamenti in un unico posto.</p>
       <form id="lg"><label>Accedi come<select name="u">${S().staff.map((u) => `<option value="${u.id}">${esc(u.nome)} · ${esc(u.ruolo)}${u.sede ? ' · ' + esc(G.sedeNome(u.sede)) : ''}</option>`).join('')}</select></label>
       <button class="btn btn-primary" type="submit">Entra nel gestionale</button>

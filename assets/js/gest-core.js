@@ -1,4 +1,4 @@
-/* LOCAFIT Rent — Gestionale: dati, stato e regole (demo: tutto resta nel browser, in localStorage) */
+/* TAM Rent — Gestionale: dati, stato e regole (demo: tutto resta nel browser, in localStorage) */
 (function () {
   const G = window.G = {};
   const KEY = 'lf-gest-v1';
@@ -63,13 +63,13 @@
 
     // Staff
     S.staff = [
-      { id: 'u1', nome: 'Benedetto Oliva', ruolo: 'Amministratore', sede: '', email: 'direzione@locafitrent.it' },
-      { id: 'u2', nome: 'Giulia Marino', ruolo: 'Consulente', sede: 'roma', email: 'g.marino@locafitrent.it' },
-      { id: 'u3', nome: 'Carmine Iannace', ruolo: 'Responsabile sede', sede: 'caserta', email: 'c.iannace@locafitrent.it' },
-      { id: 'u4', nome: 'Serena Zollo', ruolo: 'Consulente', sede: 'benevento', email: 's.zollo@locafitrent.it' },
-      { id: 'u5', nome: 'Davide Costa', ruolo: 'Driver', sede: 'roma', email: 'd.costa@locafitrent.it' },
-      { id: 'u6', nome: 'Pasquale Fusco', ruolo: 'Driver', sede: 'caserta', email: 'p.fusco@locafitrent.it' },
-      { id: 'u7', nome: 'Raffaele Capone', ruolo: 'Driver', sede: 'benevento', email: 'r.capone@locafitrent.it' },
+      { id: 'u1', nome: 'Benedetto Oliva', ruolo: 'Amministratore', sede: '', email: 'direzione@tamrent.it' },
+      { id: 'u2', nome: 'Giulia Marino', ruolo: 'Consulente', sede: 'roma', email: 'g.marino@tamrent.it' },
+      { id: 'u3', nome: 'Carmine Iannace', ruolo: 'Responsabile sede', sede: 'caserta', email: 'c.iannace@tamrent.it' },
+      { id: 'u4', nome: 'Serena Zollo', ruolo: 'Consulente', sede: 'benevento', email: 's.zollo@tamrent.it' },
+      { id: 'u5', nome: 'Davide Costa', ruolo: 'Driver', sede: 'roma', email: 'd.costa@tamrent.it' },
+      { id: 'u6', nome: 'Pasquale Fusco', ruolo: 'Driver', sede: 'caserta', email: 'p.fusco@tamrent.it' },
+      { id: 'u7', nome: 'Raffaele Capone', ruolo: 'Driver', sede: 'benevento', email: 'r.capone@tamrent.it' },
     ];
 
     // Veicoli: un'unità per modello in ogni sede in cui il sito lo mostra

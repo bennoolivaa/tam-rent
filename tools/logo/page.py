@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'.')
 from concepts import c1, c2, c3
 P = [('Freccia a due tratti', 'Una sola freccia dipinta in due colpi, blu e rosso, che si incrociano in punta. Il punto verde è il cliente: parte da lì. È la più semplice e si legge anche piccolissima.', c1),
-     ('L in avanti', 'La L di LOCAFIT dipinta a pennello: il piede corre in avanti come una strada. Dentro, la freccia rossa e il punto verde.', c2),
+     ('L in avanti', 'Una L dipinta a pennello: il piede corre in avanti come una strada. Dentro, la freccia rossa e il punto verde.', c2),
      ('Ruota in corsa', 'Il punto verde diventa una ruota che va avanti, con due pennellate di velocità dietro.', c3)]
 def s(f, cls, **kw):
     if f is c3 and kw.get('navy') == '#fff': kw['gap'] = '#000'
@@ -12,13 +12,13 @@ for i, (t, d, f) in enumerate(P, 1):
   <div class="pr-h"><span>Proposta {i}</span><h2>{t}</h2><p>{d}</p></div>
   <div class="pr-big w">{s(f,'big')}</div>
   <div class="pr-big k">{s(f,'big', navy='#fff')}</div>
-  <div class="pr-bar k"><span class="lk">{s(f,'m', navy='#fff')}<b>LOCAFIT</b><i>Rent</i></span></div>
-  <div class="pr-bar w"><span class="lk">{s(f,'m')}<b>LOCAFIT</b><i>Rent</i></span></div>
+  <div class="pr-bar k"><span class="lk">{s(f,'m', navy='#fff')}<b>TAM</b><i>Rent</i></span></div>
+  <div class="pr-bar w"><span class="lk">{s(f,'m')}<b>TAM</b><i>Rent</i></span></div>
   <div class="pr-ico"><div class="app">{s(f,'a', navy='#fff')}</div><div class="fav">{s(f,'f')}</div><div class="fav s">{s(f,'f')}</div><small>icona app · scheda del browser</small></div>
 </section>'''
 html = f'''<!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>Proposte logo · LOCAFIT Rent</title>
+<title>Proposte logo · TAM Rent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <style>

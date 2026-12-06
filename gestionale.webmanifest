@@ -1,6 +1,6 @@
 {
-  "name": "LOCAFIT Rent · Gestionale",
-  "short_name": "LOCAFIT Staff",
+  "name": "TAM Rent · Gestionale",
+  "short_name": "TAM Staff",
   "start_url": "gestionale.html",
   "scope": "./",
   "display": "standalone",
