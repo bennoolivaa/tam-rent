@@ -12,6 +12,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/site.css">
+  <script>/* intro: una volta per sessione, mai con "riduci movimento"; ?intro per rivederla */
+  (function () { var h = document.documentElement, forza = /[?&]intro\b/.test(location.search), vista = false;
+    try { vista = sessionStorage.getItem("tam-intro") === "1"; } catch (e) {}
+    if (forza || (!vista && !matchMedia("(prefers-reduced-motion: reduce)").matches)) { h.classList.add("intro"); setTimeout(function () { h.classList.remove("intro", "intro-ready"); }, 7000); }
+  })();</script>
 </head>
 <body data-page="home">
 <header id="site-header"></header>
@@ -198,6 +203,7 @@
 <footer id="site-footer"></footer>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/intro.js"></script>
 <script src="assets/js/hero-bg.js"></script>
 </body>
 </html>
