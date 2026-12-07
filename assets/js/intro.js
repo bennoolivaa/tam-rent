@@ -1,5 +1,5 @@
 /* TAM Rent — intro animata della home.
-   Il marchio si dipinge a pennello, poi T.A.M., RENT e il motto Terra · Aria · Mare;
+   Il marchio si dipinge a pennello, poi TAM, RENT e il motto Terra · Aria · Mare;
    infine il sipario sale e scopre il sito. Una volta per sessione (?intro per rivederla),
    mai con "riduci movimento". Tocco, clic o tasto la saltano. */
 (() => {
@@ -9,7 +9,7 @@
 
   const el = document.createElement('div');
   el.className = 'tam-intro';
-  const lettere = 'T.A.M.'.split('').map((c, i) => `<i style="--d:${i}">${c}</i>`).join('');
+  const lettere = 'TAM'.split('').map((c, i) => `<i style="--d:${i}">${c}</i>`).join('');
   el.innerHTML = `<div class="ti-in" aria-hidden="true">
       <div class="ti-mark">${window.LF && LF.markSVG ? LF.markSVG() : ''}</div>
       <div class="ti-name"><span class="ti-tam">${lettere}</span><span class="ti-rent">Rent</span></div>

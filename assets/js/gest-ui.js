@@ -160,7 +160,7 @@
     const u = G.user();
     document.body.innerHTML = `<div class="app">
       <aside class="side" aria-label="Menu gestionale">
-        <a class="brand" href="#dashboard">${LOGO}<div><b>T.A.M.<span>RENT</span></b><em>Gestionale</em></div></a>
+        <a class="brand" href="#dashboard">${LOGO}<div><b>TAM<span>RENT</span></b><em>Gestionale</em></div></a>
         <nav id="nav"></nav>
         <div class="me"><span class="av">${ini(u.nome)}</span><div><b>${esc(u.nome)}</b><small>${esc(u.ruolo)}${u.sede ? ' · ' + esc(G.sedeNome(u.sede)) : ''}</small></div><button data-act="logout" aria-label="Esci" title="Esci">${I.out}</button></div>
       </aside>
@@ -1118,7 +1118,7 @@
   /* ---------- Avvio ---------- */
   function login() {
     document.body.innerHTML = `<div class="login"><div class="login-card">
-      <div class="brand" style="padding:0">${LOGO}<div><b>T.A.M.<span>RENT</span></b><em>Gestionale</em></div></div>
+      <div class="brand" style="padding:0">${LOGO}<div><b>TAM<span>RENT</span></b><em>Gestionale</em></div></div>
       <h1>Area staff</h1><p>Prenotazioni, flotta, clienti, consegne e pagamenti in un unico posto.</p>
       <form id="lg"><label>Accedi come<select name="u">${S().staff.map((u) => `<option value="${u.id}">${esc(u.nome)} · ${esc(u.ruolo)}${u.sede ? ' · ' + esc(G.sedeNome(u.sede)) : ''}</option>`).join('')}</select></label>
       <button class="btn btn-primary" type="submit">Entra nel gestionale</button>

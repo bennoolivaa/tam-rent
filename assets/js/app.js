@@ -138,7 +138,7 @@
     if (!document.body.dataset.noRibbon) header.insertAdjacentHTML('beforebegin', `<a class="ribbon" href="offerte.html"><b>${LF.promo.nome}.</b> Fino al −20%<span class="rb-long"> sul canone con il codice ${LF.promo.codice}, fino al 30 novembre</span>. <u>Scopri le offerte</u></a>`);
     header.className = 'site-header';
     header.innerHTML = `<div class="wrap-wide">
-      <a href="index.html" class="brand" aria-label="TAM Rent, home">${markSVG()}<span class="brand-txt"><span class="brand-name">T.A.M.<span>Rent</span></span><span class="brand-tag">Terra · Aria · Mare</span></span></a>
+      <a href="index.html" class="brand" aria-label="TAM Rent, home">${markSVG()}<span class="brand-txt"><span class="brand-name">TAM<span>Rent</span></span><span class="brand-tag">Terra · Aria · Mare</span></span></a>
       <nav class="nav" aria-label="Principale">
         <button type="button" class="mm-t ${['flotta', 'auto'].includes(active) ? 'active' : ''}" data-mm="veicoli" aria-expanded="false" aria-controls="mm-veicoli">Veicoli</button>
         <button type="button" class="mm-t ${['breve', 'medio', 'lungo'].includes(active) ? 'active' : ''}" data-mm="noleggio" aria-expanded="false" aria-controls="mm-noleggio">Noleggio</button>
