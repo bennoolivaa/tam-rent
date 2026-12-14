@@ -59,7 +59,7 @@
     const P = () => LF.prezzo(car(), o.tipo, o);
     const extraTot = () => extras().filter((x) => o.extra[x.k]).reduce((s, x) => s + x.p[o.tipo], 0);
     const unitTot = () => P().unit + extraTot();
-    const codici = { BLACK26: { t: 'Black November −5% aggiuntivo', pct: 0.05 }, WEEKEND20: { t: 'Weekend −20%', pct: 0.2, solo: 'breve' }, BENVENUTO: { t: 'Consegna gratuita + 1.000 km', pct: 0, consegna: true }, FLOTTA2: { t: '2 canoni gratuiti', pct: 0, solo: 'lungo' } };
+    const codici = { NATALE26: { t: 'Speciale Natale −5% aggiuntivo', pct: 0.05 }, WEEKEND20: { t: 'Weekend −20%', pct: 0.2, solo: 'breve' }, BENVENUTO: { t: 'Consegna gratuita + 1.000 km', pct: 0, consegna: true }, FLOTTA2: { t: '2 canoni gratuiti', pct: 0, solo: 'lungo' } };
     const codeInfo = () => { const c = codici[(o.pay.codice || '').toUpperCase()]; return c && (!c.solo || c.solo === o.tipo) ? c : null; };
     const consegnaCosto = () => (o.del.modo === 'domicilio' && !(codeInfo() && codeInfo().consegna) && !car().promo ? 39 : 0);
     const dovutoOggi = () => {
@@ -177,8 +177,8 @@
             </div>
             <div>
               <div class="opt-label">Codice promozionale</div>
-              <div style="display:flex;gap:8px"><input class="select" style="flex:1;background-image:none;padding-right:14px;text-transform:uppercase;border-radius:14px;height:48px" id="promo-code" value="${esc(o.pay.codice)}" placeholder="BLACK26"><button class="btn btn-grey" type="button" data-apply>Applica</button></div>
-              <div class="mono" style="font-size:11px;margin-top:8px;color:${c ? 'var(--blue)' : 'var(--muted)'}" id="code-msg">${c ? '✓ ' + c.t : o.pay.codice ? 'Codice non valido per questa formula' : 'Prova BLACK26, WEEKEND20 o BENVENUTO'}</div>
+              <div style="display:flex;gap:8px"><input class="select" style="flex:1;background-image:none;padding-right:14px;text-transform:uppercase;border-radius:14px;height:48px" id="promo-code" value="${esc(o.pay.codice)}" placeholder="NATALE26"><button class="btn btn-grey" type="button" data-apply>Applica</button></div>
+              <div class="mono" style="font-size:11px;margin-top:8px;color:${c ? 'var(--blue)' : 'var(--muted)'}" id="code-msg">${c ? '✓ ' + c.t : o.pay.codice ? 'Codice non valido per questa formula' : 'Prova NATALE26, WEEKEND20 o BENVENUTO'}</div>
               <div class="breakdown">
                 <div class="row"><span>${o.tipo === 'breve' ? `Noleggio ${durTxt()}` : 'Primo canone'}</span><b>€${eur(o.tipo === 'breve' ? P().tot : P().unit)}</b></div>
                 ${extraTot() ? `<div class="row"><span>Servizi extra</span><b>€${eur(o.tipo === 'breve' ? extraTot() * o.giorni : extraTot())}</b></div>` : ''}

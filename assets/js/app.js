@@ -135,7 +135,7 @@
 
   const header = $('#site-header');
   if (header) {
-    if (!document.body.dataset.noRibbon) header.insertAdjacentHTML('beforebegin', `<a class="ribbon" href="offerte.html"><b>${LF.promo.nome}.</b> Fino al −20%<span class="rb-long"> sul canone con il codice ${LF.promo.codice}, fino al 30 novembre</span>. <u>Scopri le offerte</u></a>`);
+    if (!document.body.dataset.noRibbon) header.insertAdjacentHTML('beforebegin', `<a class="ribbon" href="offerte.html"><b>${LF.promo.nome}.</b> Fino al −20%<span class="rb-long"> sul canone con il codice ${LF.promo.codice}, ${LF.promo.scadenza}</span>. <u>Scopri le offerte</u></a>`);
     header.className = 'site-header';
     header.innerHTML = `<div class="wrap-wide">
       <a href="index.html" class="brand" aria-label="TAM Rent, home">${markSVG()}<span class="brand-txt"><span class="brand-name">TAM<span>Rent</span></span><span class="brand-tag">Terra · Aria · Mare</span></span></a>
@@ -156,7 +156,27 @@
       ${megaNoleggio()}`;
     setupMega(header);
     const mob = document.createElement('div'); mob.className = 'mobile-nav';
-    mob.innerHTML = `<p class="mn-h">Cosa cerchi?</p><div class="mn-cats">${catInfo().map((c) => `<a href="flotta.html?cat=${c.id}"><img src="assets/img/car/${c.img}-sm.webp" alt="" loading="lazy"><span>${c.nome}</span></a>`).join('')}</div><a href="flotta.html">Tutti i veicoli <small class="n">${LF.auto.length}</small></a><a href="offerte.html">Offerte <small>${LF.promo.nome}</small></a><div class="sub-links">${noleggio.map(([h, t]) => `<a href="${h}">${t.split(' ')[0]}</a>`).join('')}</div><a href="aziende.html">Aziende</a><a href="come-funziona.html">Come funziona</a><a href="contatti.html">Assistenza</a><a href="faq.html">Domande frequenti</a><a href="area.html">Area personale</a><a class="btn btn-primary btn-lg" href="flotta.html">Scegli l’auto</a>`;
+    const ch = '<svg class="mn-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+    const on = (...k) => (k.includes(active) ? ' class="on" aria-current="page"' : '');
+    mob.innerHTML = `<div class="mn-scroll">
+      <p class="mn-h">Noleggio</p>
+      <div class="mn-rows">${noleggio.map(([h, t, d, k]) => `<a href="${h}"${on(k)}><span><b>${t}</b><small>${d}</small></span>${ch}</a>`).join('')}</div>
+      <div class="mn-h mn-h2"><span>Veicoli</span><a href="flotta.html">Tutti i ${LF.auto.length}${ch}</a></div>
+      <div class="mn-cats">${catInfo().map((c) => `<a href="flotta.html?cat=${c.id}"><img src="assets/img/car/${c.img}-sm.webp" alt="" loading="lazy"><span>${c.nome}</span><small>${c.n} modelli</small></a>`).join('')}</div>
+      <div class="mn-list">
+        <a href="offerte.html"${on('offerte')}>Offerte<em>${LF.promo.nome}</em>${ch}</a>
+        <a href="aziende.html"${on('aziende')}>Aziende e P.IVA${ch}</a>
+        <a href="come-funziona.html"${on('come')}>Come funziona${ch}</a>
+        <a href="contatti.html"${on('contatti')}>Assistenza${ch}</a>
+        <a href="faq.html"${on('faq')}>Domande frequenti${ch}</a>
+        <a href="chi-siamo.html"${on('chi-siamo')}>Chi siamo${ch}</a>
+        <a href="area.html"${on('area')}>Area personale${ch}</a>
+      </div>
+    </div>
+    <div class="mn-foot">
+      <a class="btn btn-primary" href="flotta.html">Scegli l’auto</a>
+      <div class="mn-contact"><a href="${LF.waLink('Ciao TAM Rent!')}" target="_blank" rel="noopener">${I.wa}WhatsApp</a><a href="${LF.contatti.telefonoHref}">${I.phone}Chiama</a></div>
+    </div>`;
     document.body.appendChild(mob);
     const mb = $('.menu-btn', header);
     mb.addEventListener('click', () => { mob.style.top = Math.max(0, header.getBoundingClientRect().bottom) + 'px'; const o = mob.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.innerHTML = o ? I.close : I.menu; document.body.style.overflow = o ? 'hidden' : ''; });
@@ -165,7 +185,7 @@
   if (footer) {
     footer.className = 'site-footer';
     footer.innerHTML = `<div class="wrap-wide">
-      <div class="footer-notes"><p>Prezzi IVA inclusa per privati. Canoni del lungo termine calcolati su 36 mesi e 15.000 km/anno con anticipo zero. Le promozioni ${LF.promo.nome} sono valide fino al 30 novembre 2026 sui modelli indicati.</p><p>Sito dimostrativo: prezzi, recensioni e contatti sono di esempio. Foto da Wikimedia Commons (CC), modelli 3D da Sketchfab.</p></div>
+      <div class="footer-notes"><p>Prezzi IVA inclusa per privati. Canoni del lungo termine calcolati su 36 mesi e 15.000 km/anno con anticipo zero. Le promozioni ${LF.promo.nome} sono valide ${LF.promo.scadenza} ${new Date(LF.promo.fine).getFullYear()} sui modelli indicati.</p><p>Sito dimostrativo: prezzi, recensioni e contatti sono di esempio. Foto da Wikimedia Commons (CC), modelli 3D da Sketchfab.</p></div>
       <div class="footer-top">
         <div><h4>Noleggio</h4><ul><li><a href="flotta.html">Flotta</a></li><li><a href="offerte.html">Offerte</a></li>${noleggio.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul></div>
         <div><h4>Servizi</h4><ul><li><a href="come-funziona.html">Come funziona</a></li><li><a href="prenota.html">Noleggio online</a></li><li><a href="aziende.html">Aziende e P.IVA</a></li><li><a href="area.html">Area personale</a></li><li><a href="gestionale.html">Area staff</a></li></ul></div>
@@ -205,7 +225,7 @@
   };
   const tiles = [
     { k: 'costiera', e: '100% online', t: 'Firmi dal telefono. Guidi in giornata.', d: 'Documenti, verifica, firma e pagamento in meno di dieci minuti.', href: 'come-funziona.html', l: 'Come funziona' },
-    { k: 'notte', e: LF.promo.nome, t: 'Fino al −20% sul canone.', d: `Con il codice ${LF.promo.codice}, fino al 30 novembre.`, href: 'offerte.html', l: 'Vedi le offerte' },
+    { k: 'notte', e: LF.promo.nome, t: 'Fino al −20% sul canone.', d: `Con il codice ${LF.promo.codice}, ${LF.promo.scadenza}.`, href: 'offerte.html', l: 'Vedi le offerte' },
     { k: 'interni', e: 'Tour 3D', t: 'Siediti al posto di guida prima di noleggiare.', d: 'Sui modelli con il simbolo 360°.', href: 'auto.html?id=porsche-911', l: 'Prova sulla 911' },
   ];
   const swUpd = (el) => {
