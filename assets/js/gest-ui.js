@@ -60,6 +60,10 @@
   const periodo = (c) => `${fmtP(c.start)} → ${fmtP(c.end)}`;
   const durata = (c) => (c.tipo === 'breve' ? `${c.len} ${c.len === 1 ? 'giorno' : 'giorni'}` : `${c.len} ${c.len === 1 ? 'mese' : 'mesi'}`);
   const S = () => G.S;
+  /* Punti di aggancio per i moduli aggiuntivi (gest-plus.js) */
+  const TODO_X = [], PREN_X = [], CHECK_X = [], AFTER = {};
+  G.emit = (ev, x) => { (G._on[ev] || []).forEach((f) => f(x)); };
+  G._on = G._on || {}; G.on = (ev, f) => { (G._on[ev] = G._on[ev] || []).push(f); };
 
   /* ---------- Toast, drawer, modali ---------- */
   G.toast = (m, undo) => {
@@ -153,7 +157,7 @@
     ['listino', 'Listino e promozioni', I.tag],
     ['impostazioni', 'Impostazioni', I.cog],
   ];
-  const route = () => { const r = (location.hash || '').replace('#', '').split('?')[0]; return ROUTES.some((x) => x[0] === r) ? r : 'dashboard'; };
+  const route = () => { const r = (location.hash || '').replace('#', '').split('?')[0]; return ROUTES.some((x) => x[0] === r) && (!G.canSee || G.canSee(r)) ? r : 'dashboard'; };
   const go = (r) => { if (location.hash !== '#' + r) location.hash = r; else renderView(); };
 
   function shell() {
@@ -190,7 +194,9 @@
   }
   function renderNav() {
     const r = route();
-    $('#nav').innerHTML = ROUTES.map((x) => {
+    const ok = (x) => x[0] === 'grp' || !G.canSee || G.canSee(x[0]);
+    const vis = ROUTES.filter(ok).filter((x, i, arr) => x[0] !== 'grp' || (arr[i + 1] && arr[i + 1][0] !== 'grp'));
+    $('#nav').innerHTML = vis.map((x) => {
       if (x[0] === 'grp') return `<div class="grp">${x[1]}</div>`;
       const n = x[3] ? x[3]() : 0;
       return `<a href="#${x[0]}" class="${r === x[0] ? 'on' : ''}" ${r === x[0] ? 'aria-current="page"' : ''}>${x[2]}<span>${x[1]}</span>${n ? `<span class="cnt">${n}</span>` : ''}</a>`;
@@ -230,7 +236,7 @@
 
   /* ---------- Dati filtrati per sede ---------- */
   const contratti = () => S().contratti.filter((c) => G.inSede(G.contrSede(c)));
-  const veicoli = () => S().veicoli.filter((v) => G.inSede(v.sede));
+  const veicoli = () => S().veicoli.filter((v) => !v.venduto && G.inSede(v.sede));
   const pagamenti = () => S().pagamenti.filter((p) => { const c = G.contr(p.contr); return c && G.inSede(G.contrSede(c)); });
 
   /* Consegne e ritiri tra due date (incluse); quelle in ritardo finiscono su "oggi" */
@@ -266,7 +272,8 @@
     L.push({ n: mu.length, ico: 'ticket', cls: 'bad', t: `${mu.length} multe da rinotificare`, s: 'Hai 60 giorni dalla notifica', go: 'multe' });
     const ld = S().richieste.filter((r) => r.stato === 'nuova' && G.inSede(r.sede));
     L.push({ n: ld.length, ico: 'inbox', cls: 'info', t: `${ld.length} richieste nuove da richiamare`, s: 'Promessa sul sito: richiamata entro 30 minuti', go: 'richieste' });
-    return L.filter((x) => x.n > 0);
+    TODO_X.forEach((fn) => L.push(...fn()));
+    return L.filter((x) => x.n > 0 && (!G.canSee || G.canSee(x.go.split('?')[0])));
   }
 
   /* ---------- Liste generiche (ricerca, filtri, schede, ordinamento, CSV) ---------- */
@@ -354,7 +361,7 @@
         <div class="plot">${ticks.slice(1).map((t) => `<div class="gl" style="bottom:${t / top * 100}%"></div>`).join('')}${months.map((m, i) => `<div class="col ${i === 11 ? 'cur' : ''}" tabindex="0"><span class="tip">${m.d.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' })}: <b>${eur(m.v)}</b>${i === 11 ? ' (in corso)' : ''}</span><i style="height:${Math.max(0.8, m.v / top * 100)}%"></i></div>`).join('')}</div></div>
       <div class="xax"><span></span><div>${months.map((m) => `<span>${m.d.toLocaleDateString('it-IT', { month: 'narrow' })}</span>`).join('')}</div></div>
       <div class="legend"><span><i></i>Ricavi mensili (canoni + breve termine)</span><span><i class="cur"></i>Mese in corso</span></div>`;
-    const sedi = LF.sedi.filter((s) => G.inSede(s.id)).map((s) => { const l = S().veicoli.filter((v) => v.sede === s.id && !v.arrivo); const n = l.filter((v) => G.vehStato(v) === 'noleggiato').length; return { s, p: l.length ? Math.round(n / l.length * 100) : 0, n, t: l.length }; });
+    const sedi = LF.sedi.filter((s) => G.inSede(s.id)).map((s) => { const l = S().veicoli.filter((v) => v.sede === s.id && !v.arrivo && !v.venduto); const n = l.filter((v) => G.vehStato(v) === 'noleggiato').length; return { s, p: l.length ? Math.round(n / l.length * 100) : 0, n, t: l.length }; });
     const mix = ['breve', 'medio', 'lungo'].map((t) => ({ t, n: att.filter((c) => c.tipo === t).length, r: att.filter((c) => c.tipo === t).reduce((s, c) => s + (t === 'breve' ? c.unit * 30 : c.unit), 0) }));
     const mixMax = Math.max(...mix.map((m) => m.n), 1);
     const jt = jobs(T, addD(T, 1));
@@ -495,7 +502,7 @@
   /* ---------- Clienti ---------- */
   V.clienti = (arg) => {
     const tabs = [['tutti', 'Tutti', () => true], ['privato', 'Privati', (k) => k.tipo === 'privato'], ['azienda', 'Aziende', (k) => k.tipo === 'azienda'], ['docs', 'Documenti da verificare', (k) => k.docs !== 'ok'], ['insoluti', 'Con insoluti', (k) => insoluto(k.id) > 0]];
-    return head('Clienti', 'Anagrafiche, documenti, contratti e saldo di ogni cliente.', `<button class="btn btn-primary" data-act="newCli">${I.plus}Nuovo cliente</button>`) + list('clienti', {
+    return head('Clienti', 'Privati e aziende: anagrafiche, documenti, contratti e saldo di ogni cliente.', `<button class="btn btn-primary" data-act="newCli">${I.plus}Nuovo cliente</button>`) + list('clienti', {
       initTab: arg || null, tabs, ph: 'Cerca nome, telefono, email, P.IVA…',
       rows: () => S().clienti.filter((k) => G.inSede(k.sede)),
       text: (k) => `${G.cliNome(k)} ${k.nome} ${k.cognome} ${k.tel} ${k.email} ${k.piva} ${k.citta}`,
@@ -672,7 +679,7 @@
 
   function renderView(keepScroll) {
     const [r, arg] = (location.hash.replace('#', '') || 'dashboard').split('?');
-    const name = ROUTES.some((x) => x[0] === r) ? r : 'dashboard';
+    const name = ROUTES.some((x) => x[0] === r) && (!G.canSee || G.canSee(r)) ? r : 'dashboard';
     const y = scrollY;
     const view = $('#view');
     const planScroll = $('.plan') ? [$('.plan').scrollLeft, $('.plan').scrollTop] : null;
@@ -684,6 +691,7 @@
       if (keepScroll && planScroll) { $('.plan').scrollLeft = planScroll[0]; $('.plan').scrollTop = planScroll[1]; }
     }
     if (name === 'impostazioni') $('#restore').addEventListener('change', restore);
+    if (AFTER[name]) AFTER[name]();
     if (keepScroll) scrollTo(0, y); else scrollTo(0, 0);
     const lbl = (ROUTES.find((x) => x[0] === name) || [])[1] || 'Gestionale';
     document.title = `${lbl} · Gestionale TAM Rent`;
@@ -842,6 +850,8 @@
       <div class="grid2">
         <label class="fld full"><span>Cliente</span><select class="sel" name="cli"><option value="">Scegli un cliente…</option><option value="__new" ${pre.newCli ? 'selected' : ''}>+ Nuovo cliente</option>${opt(cliOpts(), pre.cli)}</select></label>
         <div class="full grid2" id="nc" ${pre.newCli ? '' : 'hidden'}>
+          <div class="fld full"><span>Tipo di cliente</span><div class="seg"><button type="button" data-nct="privato" class="on">Privato</button><button type="button" data-nct="azienda">Azienda / P.IVA</button></div><input type="hidden" name="ctipo" value="privato"></div>
+          <label class="fld full" id="ncrs" hidden><span>Ragione sociale</span><input class="in" name="rs"></label>
           <label class="fld"><span>Nome</span><input class="in" name="nome" value="${esc(pre.nome || '')}"></label>
           <label class="fld"><span>Cognome</span><input class="in" name="cognome" value="${esc(pre.cognome || '')}"></label>
           <label class="fld"><span>Telefono</span><input class="in" type="tel" name="tel" value="${esc(pre.tel || '')}"></label>
@@ -856,7 +866,7 @@
         <label class="fld full" id="indf" hidden><span>Indirizzo di consegna</span><input class="in" name="ind" placeholder="Via, numero, città"></label>
         <label class="fld"><span>Codice sconto</span><select class="sel" name="codice"><option value="">Nessuno</option>${opt(S().codici.filter((c) => c.attivo).map((c) => [c.code, c.code]))}</select></label>
         <label class="fld"><span>Stato</span><select class="sel" name="stato">${opt([['confermata', 'Confermata'], ['richiesta', 'Da confermare']], 'confermata')}</select></label>
-      </div>
+      </div>${PREN_X.map((h) => (h.body ? h.body(pre) : '')).join('')}
       <div class="note info" id="riep"></div>`;
     openModal('Nuova prenotazione', body, (fd, f) => {
       const a = G.model(fd.auto); const tipo = fd.tipo; const len = +fd.len;
@@ -867,11 +877,14 @@
       const end = tipo === 'breve' ? addD(fd.start, len) : addM(fd.start, len);
       if (!G.libero(fd.veh, fd.start, end)) return fail(f, 'Il veicolo è già impegnato in queste date.');
       let cli = G.cli(fd.cli);
-      if (fd.cli === '__new') { const v = G.veh(fd.veh); cli = { id: G.uid('k'), tipo: 'privato', nome: fd.nome.trim(), cognome: fd.cognome.trim(), rs: '', piva: '', email: fd.email.trim(), tel: fd.tel.trim(), citta: G.sedeNome(v.sede), ind: '', sede: v.sede, docs: 'attesa', patenteScad: null, punti: null, dal: T, note: '' }; S().clienti.unshift(cli); }
+      if (fd.cli === '__new') { const v = G.veh(fd.veh); cli = { id: G.uid('k'), tipo: fd.ctipo === 'azienda' ? 'azienda' : 'privato', nome: fd.nome.trim(), cognome: fd.cognome.trim(), rs: fd.ctipo === 'azienda' ? (fd.rs || '').trim() : '', piva: '', email: fd.email.trim(), tel: fd.tel.trim(), citta: G.sedeNome(v.sede), ind: '', sede: v.sede, docs: 'attesa', patenteScad: null, punti: null, dal: T, note: '' }; S().clienti.unshift(cli); }
+      if (fd.cli === '__new' && fd.ctipo === 'azienda' && !(fd.rs || '').trim()) return fail(f, 'Inserisci la ragione sociale dell’azienda.');
       const q = quote(a, tipo, len, fd.codice);
       const c = { id: G.uid('c'), num: `LF-${fd.start.slice(0, 4)}-${String(Math.floor(Math.random() * 90000) + 10000)}`, cli: cli.id, veh: fd.veh, tipo, start: fd.start, end, len, unit: q.unit, tot: q.tot, stato: fd.stato, canale: pre.canale || 'In sede', modo: fd.modo, ind: fd.modo === 'domicilio' ? fd.ind.trim() : '', ora: fd.ora || '10:00', oraR: fd.ora || '10:00', codice: fd.codice, km: tipo === 'breve' ? 250 * len : tipo === 'medio' ? 2500 * len : 15000, creato: T, consegna: null, ritiro: null, driver: '', note: '' };
+      for (const h of PREN_X) { if (h.submit && h.submit(c, fd, f, cli) === false) return false; }
       S().contratti.unshift(c);
       if (c.stato === 'confermata') G.genPagamenti(c);
+      G.emit('nuovo', c);
       if (pre.lead) { const r = S().richieste.find((x) => x.id === pre.lead); if (r) r.stato = 'vinta'; }
       G.log(`ha creato la prenotazione ${c.num} (${a.marca} ${a.modello}, ${G.cliNome(cli)})`);
       refresh(`Prenotazione ${c.num} creata`);
@@ -888,11 +901,15 @@
         const keep = f.veh.value || (v0 && v0.auto === a.id ? v0.id : '');
         f.veh.innerHTML = free.length ? opt(free.map((v) => [v.id, `${v.targa} · ${G.sedeNome(v.sede)} · ${num(v.km)} km`]), free.some((v) => v.id === keep) ? keep : free[0].id) : '<option value="">Nessun veicolo libero in queste date</option>';
         const q = quote(a, tipo, len, f.codice.value);
+        PREN_X.forEach((h) => h.upd && h.upd(f, { a, tipo, len, start, end, q }));
         $('#riep', f).innerHTML = `<b>${eur(q.unit)}${G.UNITA[tipo]}</b>${q.sconto ? ` (sconto ${Math.round(q.sconto * 100)}% applicato)` : ''} · ${fmtDL(start)} → ${fmtDL(end)} · totale contratto <b>${eur(q.tot)}</b>${units.length > free.length ? ` · ${units.length - free.length} di ${units.length} unità occupate` : ''}`;
         $('#nc', f).hidden = f.cli.value !== '__new';
         $('#indf', f).hidden = f.modo.value !== 'domicilio';
       };
       $$('[data-ft]', f).forEach((b) => b.addEventListener('click', () => { f.tipo.value = b.dataset.ft; $$('[data-ft]', f).forEach((x) => x.classList.toggle('on', x === b)); f.len.value = ''; upd(); }));
+      $$('[data-nct]', f).forEach((b) => b.addEventListener('click', () => { f.ctipo.value = b.dataset.nct; $$('[data-nct]', f).forEach((x) => x.classList.toggle('on', x === b)); $('#ncrs', f).hidden = b.dataset.nct !== 'azienda'; }));
+      f.addEventListener('change', (e) => { if (e.target.closest('[data-px]')) upd(); });
+      PREN_X.forEach((h) => h.bind && h.bind(f, upd));
       ['auto', 'start', 'len', 'codice', 'cli', 'modo'].forEach((n) => f[n].addEventListener('change', () => { if (n === 'cli' && f.cli.value && f.cli.value !== '__new') { const k = G.cli(f.cli.value); if (k && k.ind && !f.ind.value) f.ind.value = `${k.ind}, ${k.citta}`; } upd(); }));
       upd();
     } });
@@ -900,7 +917,7 @@
   function quote(a, tipo, len, codice) {
     const base = G.prezzo(a, tipo);
     let sconto = 0;
-    if (codice === 'BLACK26' && tipo !== 'breve') sconto = G.promo(a) || 0.1;
+    if (['NATALE26', 'BLACK26'].includes(codice) && tipo !== 'breve') sconto = G.promo(a) || 0.1;
     else if (codice === 'WEEKEND20' && tipo === 'breve') sconto = 0.2;
     else if (codice) sconto = 0;
     const unit = Math.round(base * (1 - sconto));
@@ -923,19 +940,22 @@
       <div class="fld"><span>Danni ${kind === 'ritiro' ? 'nuovi ' : ''}rilevati</span><div class="zones">${ZONE.map((z) => `<label><input type="checkbox" name="d_${z}" value="1">${z}</label>`).join('')}</div></div>
       <label class="fld"><span>Note</span><textarea class="in" name="note" placeholder="Es. foto fatte da 4 lati, graffio già presente su cerchio ant. dx"></textarea></label>
       <label class="chk"><input type="checkbox" name="docs" value="1"> ${kind === 'consegna' ? 'Documenti e patente controllati di persona' : 'Chiavi, documenti e accessori restituiti'}</label>
+      ${CHECK_X.map((h) => (h.body ? h.body(kind, c) : '')).join('')}
       <label class="chk"><input type="checkbox" name="firma" value="1"> Verbale firmato dal cliente</label>`;
     openModal(kind === 'consegna' ? 'Registra consegna' : 'Registra riconsegna', body, (fd, f) => {
       const km = +fd.km;
       if (!(km >= v.km)) return fail(f, `I km non possono essere meno di quelli registrati (${num(v.km)}).`);
       if (!fd.docs || !fd.firma) return fail(f, 'Spunta le due conferme finali.');
+      for (const h of CHECK_X) { if (h.check && h.check(kind, c, fd, f) === false) return false; }
       const danni = ZONE.filter((z) => fd['d_' + z]);
+      CHECK_X.forEach((h) => h.submit && h.submit(kind, c, fd, f));
       const rec = { fatta: true, quando: T, oggi: true, ora: fd.ora, km, carb: +fd.carb, danni, note: fd.note };
       v.km = km; v.carb = +fd.carb;
       if (kind === 'consegna') {
         c.consegna = rec; c.stato = 'attivo';
         if (c.start > T) { const sh = diff(T, c.start); c.start = T; c.end = c.tipo === 'breve' ? addD(c.end, -sh) : c.end; }
         if (!S().pagamenti.some((p) => p.contr === c.id)) G.genPagamenti(c);
-        G.log(`ha consegnato ${G.vehNome(v)} ${v.targa} a ${G.cliNome(k)}`);
+        G.log(`ha consegnato ${G.vehNome(v)} ${v.targa} a ${G.cliNome(k)}`); G.emit('consegna', c);
         refresh('Consegna registrata: contratto in corso');
       } else {
         c.ritiro = rec; c.stato = 'chiuso';
@@ -945,10 +965,10 @@
         extra.forEach(([d, imp]) => S().pagamenti.push({ id: G.uid('p'), contr: c.id, cli: c.cli, due: T, imp, desc: d, metodo: 'Carta', stato: 'aperto', pagatoIl: null, solleciti: 0 }));
         if (danni.length) S().sinistri.unshift({ id: G.uid('s'), veh: v.id, contr: c.id, data: T, desc: `Danni alla riconsegna: ${danni.join(', ')}`, stato: 'aperto', franchigia: 300, stima: 0 });
         if (c.end > T && c.tipo !== 'breve') { S().pagamenti = S().pagamenti.filter((p) => !(p.contr === c.id && p.stato !== 'pagato' && p.due > T)); }
-        G.log(`ha registrato il rientro di ${G.vehNome(v)} ${v.targa}${danni.length ? ' con danni' : ''}`);
+        G.log(`ha registrato il rientro di ${G.vehNome(v)} ${v.targa}${danni.length ? ' con danni' : ''}`); G.emit('ritiro', c);
         refresh(`Riconsegna registrata${extra.length ? ` · ${extra.length} addebiti creati` : ''}${danni.length ? ' · sinistro aperto' : ''}`);
       }
-    }, { ok: kind === 'consegna' ? 'Conferma consegna' : 'Chiudi noleggio', kick: c.num });
+    }, { ok: kind === 'consegna' ? 'Conferma consegna' : 'Chiudi noleggio', kick: c.num, bind: (f) => CHECK_X.forEach((h) => h.bind && h.bind(kind, c, f)) });
   }
 
   /* ======================= AZIONI ======================= */
@@ -956,7 +976,8 @@
   A.closeDrawer = () => closeDrawer();
   A.closeModal = () => closeModal();
   A.burger = () => { ensureLayers(); $('.side').classList.add('open'); sOpen = true; syncHistory(); showScrim(); };
-  const fabAct = () => ({ dashboard: 'newPren', contratti: 'newPren', planning: 'newPren', consegne: 'newPren', flotta: 'newVeh', clienti: 'newCli', richieste: 'newLead', officina: 'newInt', multe: UI.mul && UI.mul.t === 'sinistri' ? 'newSin' : 'newMulta', listino: 'newCode' })[route()];
+  const FAB = { dashboard: 'newPren', contratti: 'newPren', planning: 'newPren', consegne: 'newPren', flotta: 'newVeh', clienti: 'newCli', richieste: 'newLead', officina: 'newInt', multe: () => (UI.mul && UI.mul.t === 'sinistri' ? 'newSin' : 'newMulta'), listino: 'newCode' };
+  const fabAct = () => { const f = FAB[route()]; return typeof f === 'function' ? f() : f; };
   const FAB_L = { newPren: 'Nuova prenotazione', newVeh: 'Aggiungi veicolo', newCli: 'Nuovo cliente', newLead: 'Nuova richiesta', newInt: 'Nuovo intervento', newMulta: 'Registra multa', newSin: 'Nuovo sinistro', newCode: 'Nuovo codice' };
   A.fab = () => { const a = fabAct(); if (a) A[a]({ dataset: {} }); };
   A.clearF = (el) => { const st = UI[el.dataset.id]; st.q = ''; st.f = {}; st.lim = 60; renderView(true); };
@@ -981,9 +1002,9 @@
     if (!G.libero(c.veh, c.start, c.end, c.id)) return G.toast('Veicolo occupato: cambialo prima di confermare');
     c.stato = 'confermata'; c.nuovo = false;
     if (!S().pagamenti.some((p) => p.contr === c.id)) G.genPagamenti(c);
-    G.log(`ha confermato la prenotazione ${c.num}`); refresh('Prenotazione confermata');
+    G.log(`ha confermato la prenotazione ${c.num}`); G.emit('conferma', c); refresh('Prenotazione confermata');
   };
-  A.annulla = (el) => { const c = G.contr(el.dataset.id); G.confirm(c.stato === 'richiesta' ? 'Rifiutare la richiesta?' : 'Annullare la prenotazione?', `${esc(c.num)} · ${esc(G.cliNome(G.cli(c.cli)))}. I pagamenti non ancora incassati verranno eliminati.`, c.stato === 'richiesta' ? 'Rifiuta' : 'Annulla prenotazione', () => { c.stato = 'annullato'; c.nuovo = false; S().pagamenti = S().pagamenti.filter((p) => !(p.contr === c.id && p.stato !== 'pagato')); G.log(`ha annullato ${c.num}`); refresh('Prenotazione annullata'); }); };
+  A.annulla = (el) => { const c = G.contr(el.dataset.id); G.confirm(c.stato === 'richiesta' ? 'Rifiutare la richiesta?' : 'Annullare la prenotazione?', `${esc(c.num)} · ${esc(G.cliNome(G.cli(c.cli)))}. I pagamenti non ancora incassati verranno eliminati.`, c.stato === 'richiesta' ? 'Rifiuta' : 'Annulla prenotazione', () => { c.stato = 'annullato'; c.nuovo = false; S().pagamenti = S().pagamenti.filter((p) => !(p.contr === c.id && p.stato !== 'pagato')); G.log(`ha annullato ${c.num}`); G.emit('annulla', c); refresh('Prenotazione annullata'); }); };
   A.checkout = (el) => checkModal('consegna', G.contr(el.dataset.id));
   A.checkin = (el) => checkModal('ritiro', G.contr(el.dataset.id));
   A.proroga = (el) => {
@@ -1008,7 +1029,7 @@
       G.log(`ha spostato ${c.num} su ${G.vehNome(G.veh(fd.veh))}`); refresh('Veicolo cambiato');
     }, { ok: 'Cambia' });
   };
-  A.incassa = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); p.stato = 'pagato'; p.pagatoIl = T; G.log(`ha incassato ${eur(p.imp, true)} da ${G.cliNome(G.cli(p.cli))}`); refresh('Pagamento segnato come incassato'); };
+  A.incassa = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); p.stato = 'pagato'; p.pagatoIl = T; G.emit('incasso', p); G.log(`ha incassato ${eur(p.imp, true)} da ${G.cliNome(G.cli(p.cli))}`); refresh('Pagamento segnato come incassato'); };
   A.sollecita = (el) => { const p = S().pagamenti.find((x) => x.id === el.dataset.id); const k = G.cli(p.cli); p.solleciti++; G.log(`ha sollecitato ${G.cliNome(k)} (${eur(p.imp, true)})`); refresh(`Sollecito registrato per ${G.cliNome(k)}`); window.open(`mailto:${encodeURIComponent(k.email)}?subject=${encodeURIComponent('TAM Rent · pagamento in sospeso')}&body=${encodeURIComponent(`Gentile ${k.nome},\n\nrisulta non ancora saldato il pagamento "${p.desc}" di ${eur(p.imp, true)} scaduto il ${fmtDL(p.due)} (contratto ${(G.contr(p.contr) || {}).num}).\nPuò saldarlo dalla sua area personale o rispondendo a questa email.\n\nGrazie,\nTAM Rent`)}`, '_self'); };
   A.sollecitaTutti = () => { const sc = pagamenti().filter((p) => G.pagStato(p) === 'scaduto'); const n = new Set(sc.map((p) => p.cli)).size; G.confirm('Sollecitare tutti gli scaduti?', `Registra un sollecito su ${sc.length} rate di ${n} clienti. In un gestionale collegato partirebbe un’email automatica a ciascuno.`, 'Registra solleciti', () => { sc.forEach((p) => p.solleciti++); G.log(`ha sollecitato ${n} clienti insolventi`); refresh(`${sc.length} solleciti registrati`); }, false); };
   A.docsOk = (el) => { const k = G.cli(el.dataset.id); k.docs = 'ok'; G.log(`ha verificato i documenti di ${G.cliNome(k)}`); refresh('Documenti verificati'); };
@@ -1119,7 +1140,7 @@
   function login() {
     document.body.innerHTML = `<div class="login"><div class="login-card">
       <div class="brand" style="padding:0">${LOGO}<div><b>TAM<span>RENT</span></b><em>Gestionale</em></div></div>
-      <h1>Area staff</h1><p>Prenotazioni, flotta, clienti, consegne e pagamenti in un unico posto.</p>
+      <h1>Area staff</h1><p>Noleggio per <b style="color:#fff;font-weight:500">privati</b> e aziende: prenotazioni, flotta, clienti, CaRGOS, fatture, consegne e vendita usato in un unico posto.</p>
       <form id="lg"><label>Accedi come<select name="u">${S().staff.map((u) => `<option value="${u.id}">${esc(u.nome)} · ${esc(u.ruolo)}${u.sede ? ' · ' + esc(G.sedeNome(u.sede)) : ''}</option>`).join('')}</select></label>
       <button class="btn btn-primary" type="submit">Entra nel gestionale</button>
       <small>Versione dimostrativa: nessuna password, i dati restano in questo browser.</small></form>
@@ -1131,5 +1152,11 @@
     if (!G.user()) return login();
     shell(); renderView();
   }
-  G.load(); boot();
+  /* API per i moduli aggiuntivi */
+  G.load();
+  const API = { I, P, sv, pill, ggPill, targa, vehCell, t2, ini, waHref, periodo, durata, fmtP, S, UI, saveUI, list, renderList, csv, V, OPEN, A, ROUTES, FAB, FAB_L, UNDOABLE, TODO_X, PREN_X, CHECK_X, AFTER,
+    head, sedeLbl, openDrawer, closeDrawer, openModal, closeModal, drH, fail, refresh, opt, cliOpts, contactBtns, quote, nuovaPren, checkModal, renderView, renderNav, route, go, navTo, contratti, veicoli, pagamenti, jobs, insoluto, ricavi,
+    setCur: (t, id) => { current = { t, id }; }, snapNow: () => { snap = JSON.stringify(G.S); } };
+  (G.plugins || []).forEach((p) => p(API));
+  boot();
 })();

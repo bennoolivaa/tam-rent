@@ -33,7 +33,8 @@
   const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const chance = (p) => rnd() < p;
-  G.uid = (p) => p + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  let uidN = 0;
+  G.uid = (p) => p + Date.now().toString(36) + (uidN++).toString(36) + Math.floor(Math.random() * 1e4).toString(36);
 
   /* ---------- Catalogo (dal sito) ---------- */
   G.model = (id) => LF.auto.find((a) => a.id === id);
@@ -122,7 +123,7 @@
       const c = {
         id: 'c' + (++nc), num: `LF-${start.slice(0, 4)}-${int(10000, 99999)}`, cli: cli.id, veh: v.id, tipo, start, end, len, unit,
         tot: tipo === 'breve' ? unit * len : unit * len, stato, canale: pick(CANALI), modo: chance(0.45) ? 'domicilio' : 'sede',
-        ind: '', ora: pick(ORE), oraR: pick(ORE), codice: promo ? (tipo === 'breve' ? 'WEEKEND20' : 'BLACK26') : '', km: tipo === 'breve' ? 250 * len : tipo === 'medio' ? 2500 * len : 15000,
+        ind: '', ora: pick(ORE), oraR: pick(ORE), codice: promo ? (tipo === 'breve' ? 'WEEKEND20' : 'NATALE26') : '', km: tipo === 'breve' ? 250 * len : tipo === 'medio' ? 2500 * len : 15000,
         creato: addD(start, -int(1, 12)), consegna: null, ritiro: null, driver: '', note: '', ...extra,
       };
       if (c.modo === 'domicilio') c.ind = `${cli.ind}, ${cli.citta}`;

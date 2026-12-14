@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Check-in online · TAM Rent</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/img/logo-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/gestionale.css">
+  <style>
+    body { background: #F4F4F5; }
+    .ck { max-width: 640px; margin: 0 auto; padding: 0 16px 60px; }
+    .ck-top { background: #000; color: #fff; padding: 18px 16px; }
+    .ck-top .brand { padding: 0; max-width: 640px; margin: 0 auto; }
+    .ck h1 { font: 400 30px/1.15 var(--serif); margin: 26px 0 6px; }
+    .ck .lead { color: var(--muted); margin-bottom: 18px; }
+    .ck .card { padding: 16px; margin-bottom: 12px; display: grid; gap: 12px; }
+    .ck .card h2 { font-size: 15px; }
+    .ck .btn-primary { height: 48px; width: 100%; justify-content: center; font-size: 15px; }
+    .done { text-align: center; padding: 50px 10px; }
+    .done b { font: 400 28px var(--serif); display: block; margin-bottom: 8px; color: var(--ink); }
+  </style>
+</head>
+<body>
+<div class="ck-top"><div class="brand"><img src="assets/img/logo/marchio-negativo.svg" alt="" width="30" height="28"><div><b>TAM<span>RENT</span></b><em>Check-in online</em></div></div></div>
+<main class="ck" id="app"></main>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const token = (q.get('t') || '').replace(/[^a-f0-9]/g, '');
+  const nome = (q.get('n') || '').slice(0, 40);
+  const num = (q.get('c') || '').slice(0, 30);
+  const app = document.getElementById('app');
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  if (!token) { app.innerHTML = '<div class="done"><b>Link non valido</b><p class="muted">Usa il link che ti abbiamo inviato via email o WhatsApp.</p></div>'; return; }
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('lf-checkin') || '{}'); } catch (e) { saved = {}; }
+  if (saved[token]) { app.innerHTML = `<div class="done"><b>Check-in già completato</b><p class="muted">Grazie${nome ? ', ' + esc(nome) : ''}! Alla consegna manca solo la firma.</p></div>`; return; }
+  const f = (n, l, t = 'text', req = true, extra = '') => `<label class="fld"><span>${l}</span><input class="in" name="${n}" type="${t}" ${req ? 'required' : ''} ${extra}></label>`;
+  app.innerHTML = `<h1>Ciao${nome ? ' ' + esc(nome) : ''}, facciamo il check-in</h1><p class="lead">Noleggio ${esc(num)} · 3 minuti dal telefono. Alla consegna, a casa o in sede, ti resta solo da firmare. Vale per privati e per i conducenti delle aziende.</p>
+  <form id="f" novalidate>
+    <section class="card"><h2>Chi guida</h2><div class="grid2">${f('nome', 'Nome')}${f('cognome', 'Cognome')}${f('cf', 'Codice fiscale', 'text', true, 'maxlength="16" style="text-transform:uppercase"')}${f('nascita', 'Data di nascita', 'date')}${f('luogoNascita', 'Luogo di nascita')}${f('cittadinanza', 'Cittadinanza', 'text', true, 'value="Italiana"')}</div></section>
+    <section class="card"><h2>Residenza</h2><div class="grid2">${f('ind', 'Indirizzo')}${f('cap', 'CAP', 'text', true, 'inputmode="numeric" maxlength="5"')}${f('citta', 'Comune')}</div></section>
+    <section class="card"><h2>Documento d’identità</h2><div class="grid2"><label class="fld"><span>Tipo</span><select class="sel" name="docTipo"><option>Carta d’identità elettronica</option><option>Carta d’identità cartacea</option><option>Passaporto</option><option>Permesso di soggiorno</option></select></label>${f('docNum', 'Numero')}${f('docRil', 'Rilasciato da (es. Comune di Roma)')}${f('docScad', 'Scadenza', 'date')}</div><label class="fld"><span>Foto fronte e retro</span><input class="in" type="file" name="docFile" accept="image/*,application/pdf" multiple style="padding-top:8px"></label></section>
+    <section class="card"><h2>Patente</h2><div class="grid2">${f('patNum', 'Numero patente')}${f('patRil', 'Rilasciata da', 'text', true, 'value="MIT-UCO"')}${f('patScad', 'Scadenza', 'date')}</div><label class="fld"><span>Foto fronte e retro</span><input class="in" type="file" name="patFile" accept="image/*,application/pdf" multiple style="padding-top:8px"></label></section>
+    <section class="card"><details><summary style="cursor:pointer;font-weight:500">Aggiungi un secondo conducente</summary><div class="grid2" style="margin-top:10px">${f('c2nome', 'Nome', 'text', false)}${f('c2cognome', 'Cognome', 'text', false)}${f('c2nascita', 'Data di nascita', 'date', false)}${f('c2pat', 'Numero patente', 'text', false)}</div></details></section>
+    <section class="card"><label class="chk"><input type="checkbox" name="privacy" required> Ho letto l’informativa privacy. So che i dati del conducente vengono comunicati alla Polizia di Stato (sistema CaRGOS) come previsto dalla legge.</label><div class="note bad" id="err" hidden></div><button class="btn btn-primary" type="submit">Invia i miei dati</button><p class="muted small">Demo: i dati restano in questo browser e nessun file viene caricato.</p></section>
+  </form>`;
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault(); const fm = e.target; const err = document.getElementById('err');
+    const bad = [...fm.querySelectorAll('[required]')].filter((i) => (i.type === 'checkbox' ? !i.checked : !i.value.trim()));
+    bad.forEach((i) => { i.style.borderColor = 'var(--bad)'; });
+    if (bad.length) { err.hidden = false; err.textContent = 'Completa i campi evidenziati.'; bad[0].focus(); return; }
+    const d = Object.fromEntries(new FormData(fm)); delete d.docFile; delete d.patFile; delete d.privacy;
+    d.cf = d.cf.toUpperCase().trim(); d.quando = new Date().toISOString().slice(0, 10); d.lingua = (navigator.language || 'it').slice(0, 2);
+    if (d.c2nome) d.cond2 = { nome: d.c2nome, cognome: d.c2cognome, nascita: d.c2nascita, patNum: d.c2pat };
+    ['c2nome', 'c2cognome', 'c2nascita', 'c2pat'].forEach((k) => delete d[k]);
+    saved[token] = d; localStorage.setItem('lf-checkin', JSON.stringify(saved));
+    app.innerHTML = `<div class="done"><b>Fatto, grazie!</b><p class="muted">Abbiamo ricevuto i tuoi dati per il noleggio ${esc(num)}. Alla consegna controlleremo i documenti e firmerai il contratto.</p></div>`;
+    scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

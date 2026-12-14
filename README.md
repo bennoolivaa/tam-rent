@@ -24,6 +24,12 @@ oppure qualsiasi server statico nella cartella del progetto, poi apri `http://lo
 - `prenota.html` — noleggio online simulato in 8 passaggi (dati, documenti, verifica, firma OTP, pagamento, consegna)
 - `area.html` — area personale
 - `gestionale.html` — gestionale per lo staff (link "Area staff" nel footer): panoramica, prenotazioni e contratti, planning flotta, consegne e ritiri con check-in/check-out, flotta e scadenze, clienti, richieste, pagamenti e solleciti, officina, multe e sinistri, listino e codici sconto. Demo: i dati restano nel browser (localStorage); i noleggi completati su `prenota.html` arrivano qui da confermare.
+  Clienti **privati** e aziende. Moduli in `assets/js/gest-plus.js` (dati e regole) e `gest-plus-viste.js` (viste):
+  CaRGOS (scheda alla Polizia di Stato, consegna bloccata se mancano dati; invio simulato), fatture elettroniche FatturaPA (XML, SdI simulato, note di credito, export commercialista),
+  extra e coperture in prenotazione, stagionalità, franchigie e depositi cauzionali, listino a percorrenza, stop/free sale, booking engine, broker e partner con commissioni, API e webhook,
+  comunicazioni automatiche e NPS, report e prezzi dinamici, telematica (GPS, blocco motore, keybox), danni sulla sagoma, firma su tablet o con OTP, costi e documenti dei veicoli,
+  lettura MRZ dei documenti e dei verbali, preventivi, permessi per ruolo, **vendita usato e Second Life** (noleggio usato, con riscatto, auto sostitutiva).
+- `checkin.html` — check-in online del cliente (link inviato dal gestionale): i dati tornano nel gestionale se aperto nello stesso browser.
 - `aziende.html`, `come-funziona.html`, `chi-siamo.html`, `faq.html`, `contatti.html`
 
 ## Dati
